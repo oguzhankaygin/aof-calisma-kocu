@@ -1,9 +1,9 @@
 const KOK = self.registration.scope;
 const ON_EK = `aof-kocu-${KOK}`;
-const ONBELLEK = ON_EK + 'v2';
+const ONBELLEK = ON_EK + 'v3';
 const DOSYALAR = [
   './index.html', './style.css', './app.js', './manifest.webmanifest',
-  './lib/soru.js', './lib/analiz.js', './lib/claude.js', './lib/ornek.js',
+  './lib/soru.js', './lib/analiz.js', './lib/claude.js', './lib/ornek.js', './lib/takvim.js',
   './icons/koc.svg', './icons/koc-192.png', './icons/koc-512.png',
 ];
 const URLLER = new Set(DOSYALAR.map((yol) => new URL(yol, KOK).href));

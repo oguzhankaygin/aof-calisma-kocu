@@ -1,4 +1,5 @@
 import { sorulariOku, anahtariOku, uniteleriOku } from './lib/soru.js';
+import { yaklasanSinavlar, takvimKaynagi } from './lib/takvim.js';
 import { puanla, kalibrasyon, uniteOzeti, calismaPlani, guvenAdlari } from './lib/analiz.js';
 import { aciklamaIstemi, claudeYanitiOku } from './lib/claude.js';
 import { ornek } from './lib/ornek.js';
@@ -475,3 +476,19 @@ taslagiGoster();
 ekraniGoster();
 $('durum').textContent = depolamaUyarisi;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+function sinavOnerileriniGoster() {
+  const sinavlar = yaklasanSinavlar();
+  $('sinavOnerileri').hidden = !sinavlar.length;
+  $('takvimKaynak').href = takvimKaynagi.url;
+  $('sinavDugmeleri').replaceChildren(...sinavlar.map(({ ad, tarih }) => {
+    const dugme = oge('button', `${ad} · ${tarihYaz(tarih)}`);
+    dugme.type = 'button';
+    dugme.addEventListener('click', () => {
+      $('sinavTarihi').value = tarih;
+      $('sinavTarihi').dispatchEvent(new Event('input'));
+    });
+    return dugme;
+  }));
+}
+sinavOnerileriniGoster();

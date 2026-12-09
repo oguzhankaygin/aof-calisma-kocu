@@ -114,6 +114,11 @@
           <div><label for="sinavTarihi">Sınav tarihi</label><input type="date" id="sinavTarihi"></div>
           <div><label for="dakika">Günlük dakika</label><input type="number" id="dakika" min="1" max="1440" step="1" value="30"></div>
         </div>
+        <div id="sinavOnerileri" hidden>
+          <p class="muted" id="sinavOneriBaslik">AÖF sınav tarihini seç:</p>
+          <div class="actions" role="group" aria-labelledby="sinavOneriBaslik" id="sinavDugmeleri"></div>
+          <p class="muted">Tarihler <a id="takvimKaynak" target="_blank" rel="noopener">AÖF akademik takviminden</a> alındı; sınavdan önce resmi takvimden kontrol et.</p>
+        </div>
         <div id="plan" role="status"></div>
       </section>
       <section class="bolum">
