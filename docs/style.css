@@ -1,0 +1,114 @@
+:root {
+  color-scheme: light dark;
+  --zemin: #f5f1e8;
+  --kagit: #fffcf5;
+  --yazi: #202b24;
+  --soluk: #4d5d52;
+  --cizgi: #79877d;
+  --ince: #c9cfc4;
+  --vurgu: #24543f;
+  --ters: #fffdf6;
+  --ton: #e5ece1;
+  --odak: #8a420f;
+  font-family: system-ui, sans-serif;
+  line-height: 1.55;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #151b18;
+    --kagit: #202923;
+    --yazi: #f2f4ec;
+    --soluk: #c1cec1;
+    --cizgi: #85998a;
+    --ince: #52665a;
+    --vurgu: #b5ddc0;
+    --ters: #132c20;
+    --ton: #2d4035;
+    --odak: #ffbf85;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--zemin); color: var(--yazi); overflow-wrap: anywhere; }
+.shell { width: min(67rem, calc(100% - 2rem)); margin-inline: auto; }
+.site-header { background: var(--kagit); border-bottom: 1px solid var(--ince); }
+.masthead, .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
+}
+.masthead { align-items: center; padding-block: 1rem; }
+h1 { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.22rem; }
+h1 img { flex: none; }
+h2, h3 { font-family: Georgia, serif; line-height: 1.13; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 5vw, 3.65rem); letter-spacing: -.035em; margin: 0 0 .4rem; }
+h3 { font-size: 1.55rem; margin: 0 0 .7rem; }
+p { margin: .35rem 0 .8rem; max-width: 67ch; }
+.adimlar { display: flex; flex-wrap: wrap; gap: .55rem 2rem; margin: 1.35rem 0 1rem; padding-inline-start: 1.55rem; color: var(--soluk); }
+.adimlar li { padding-inline-start: .25rem; }
+.adimlar [aria-current] { font-weight: 750; color: var(--vurgu); text-decoration: underline; text-underline-offset: .35em; }
+main > section { background: var(--kagit); padding: clamp(1rem, 4vw, 2.65rem); border: 1px solid var(--ince); border-radius: 14px; }
+.section-heading { margin-bottom: 1.5rem; }
+.girdi-grid, .sonuc-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.5rem; }
+.sonuc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 1.5rem; border-bottom: 1px solid var(--ince); }
+label { display: block; font-weight: 650; margin-block: .45rem .25rem; }
+textarea, input, select, button, .button { font: inherit; font-size: max(1rem, 16px); }
+textarea, select, input:not([type=radio], [type=checkbox]) {
+  width: 100%; max-width: 100%; min-width: 0; color: var(--yazi);
+  background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 7px; padding: .6rem .7rem;
+}
+textarea { display: block; resize: vertical; }
+textarea::placeholder, .muted, footer { color: var(--soluk); opacity: 1; }
+button, .button {
+  color: var(--vurgu); background: var(--kagit); border: 1px solid var(--cizgi);
+  border-radius: 7px; padding: .52rem .88rem; min-height: 44px; max-width: 100%;
+  font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+button:hover, .button:hover { background: var(--ton); }
+button:active, .button:active { transform: translateY(1px); }
+button:disabled { opacity: .65; cursor: default; }
+.primary { background: var(--vurgu); color: var(--ters); border-color: var(--vurgu); }
+.primary:hover { background: var(--ters); color: var(--vurgu); }
+.quiet { border-color: transparent; padding-inline: .45rem; }
+:focus-visible { outline: 3px solid var(--odak); outline-offset: 3px; }
+::selection { color: var(--ters); background: var(--vurgu); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block: .8rem; }
+.durum:empty, #ayristirma:empty { margin: 0; }
+.durum:not(:empty), #ayristirma:not(:empty) { color: var(--vurgu); }
+fieldset { margin: 0 0 1.15rem; padding: 0; min-inline-size: 0; border: 0; }
+legend { font-weight: 700; padding: 0; max-width: 100%; }
+#kok { font-size: 1.2rem; margin-bottom: .7rem; }
+.secenekler label, .guven label, .yanitSec { display: flex; align-items: baseline; gap: .5rem; min-height: 32px; }
+.secenekler label, .guven label { background: var(--zemin); border: 1px solid var(--cizgi); padding: .55rem .8rem; border-radius: 7px; cursor: pointer; }
+.secenekler label:has(:checked), .guven label:has(:checked) { background: var(--ton); border-color: var(--vurgu); }
+input:is([type=checkbox], [type=radio]) { accent-color: var(--vurgu); flex: none; }
+.puanlar { display: flex; flex-wrap: wrap; gap: .7rem 1.8rem; margin: 0; padding: 1rem; background: var(--ton); border-radius: 7px; font-variant-numeric: tabular-nums; }
+.puanlar dd { margin: 0; font-size: 1.5rem; font-weight: 750; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: .42rem .22rem; border-bottom: 1px solid var(--ince); text-align: start; }
+th:first-child, td:first-child { padding-inline-start: 0; }
+.bolum { padding-top: 1.5rem; }
+summary { cursor: pointer; font-weight: 700; }
+details { border-bottom: 1px solid var(--ince); padding: .55rem 0; }
+ul, .plan-list { padding-inline-start: 1.4rem; }
+footer { padding-block: 1.2rem; font-size: .9rem; }
+dialog { max-width: min(31rem, calc(100% - 2rem)); padding: 1.25rem; color: var(--yazi); background: var(--kagit); border: 1px solid var(--cizgi); border-radius: 12px; }
+dialog h2 { font-size: 2rem; }
+dialog::backdrop { background: #0008; }
+@media (max-width: 700px) {
+  .girdi-grid, .sonuc-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media print {
+  :root { color-scheme: light; --kagit: white; --yazi: black; --soluk: #333; --ton: #eee; --ince: #aaa; }
+  body { background: white; font-size: 10pt; }
+  .site-header, .adimlar, footer, .arayuz, .plan-form, button, #durum, .yanitSec, .planUyari { display: none !important; }
+  .shell { width: 100%; }
+  main > section { border: 0; padding: 0; }
+  tr, details, .puanlar { break-inside: avoid; }
+}

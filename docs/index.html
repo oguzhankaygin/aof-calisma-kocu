@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1e8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151b18">
+  <meta name="description" content="Kendi sorularını çöz, güven düzeyini değerlendir ve sınava hazırlan.">
+  <title>AÖF Çalışma Koçu</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/koc.svg" type="image/svg+xml">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell masthead">
+      <h1><img src="./icons/koc.svg" alt="" width="44" height="44"> AÖF Çalışma Koçu</h1>
+      <button id="sil" type="button" class="quiet">Verilerimi sil</button>
+    </div>
+  </header>
+  <main class="shell">
+    <ol class="adimlar" aria-label="Çalışma adımları">
+      <li aria-current="step">Soruları yükle</li>
+      <li>Çöz</li>
+      <li>Sonuç</li>
+    </ol>
+    <p id="durum" role="status" class="durum"></p>
+
+    <section id="yukle" aria-labelledby="yukleBaslik">
+      <div class="section-heading">
+        <div>
+          <h2 id="yukleBaslik" tabindex="-1">Soruları yükle</h2>
+          <p>Kendi soru metninle bir deneme oluştur. Her soruda ne kadar emin olduğunu işaretle, çözüm bitince yanıtlarını karşılaştır.</p>
+        </div>
+        <button type="button" id="ornek">Örnek yükle</button>
+      </div>
+      <form id="yukleme">
+        <div class="girdi-grid">
+          <div>
+            <label for="sorular">Soru metni</label>
+            <textarea id="sorular" rows="13" required placeholder="1. Soru kökü&#10;A) Birinci seçenek&#10;B) İkinci seçenek"></textarea>
+            <label for="dosya">Soru metnini .txt dosyasından yükle</label>
+            <input id="dosya" type="file" accept=".txt,text/plain">
+          </div>
+          <div>
+            <label for="anahtar">Cevap anahtarı</label>
+            <textarea id="anahtar" rows="3" required placeholder="1-C 2-A 3-İPTAL"></textarea>
+            <label for="uniteler">Ünite eşlemesi <span class="muted">(isteğe bağlı)</span></label>
+            <textarea id="uniteler" rows="3" placeholder="1-4: Temel kavramlar"></textarea>
+            <label for="goturu">Yanlış cevap kuralı</label>
+            <select id="goturu">
+              <option value="0">Yanlışlar neti etkilemez</option>
+              <option value="3">3 yanlış 1 doğruyu götürür</option>
+              <option value="4">4 yanlış 1 doğruyu götürür</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="incele" type="button">Metni incele</button>
+          <button type="submit" class="primary">Çözmeye başla</button>
+        </div>
+        <div id="ayristirma" role="status"></div>
+      </form>
+    </section>
+
+    <section id="coz" aria-labelledby="cozBaslik" hidden>
+      <div class="section-heading">
+        <div>
+          <h2 id="cozBaslik" tabindex="-1">Soruyu çöz</h2>
+          <p id="ilerleme" role="status"></p>
+        </div>
+        <button id="duzenle" type="button">Soruları düzenle</button>
+      </div>
+      <form id="soruFormu">
+        <fieldset>
+          <legend id="kok"></legend>
+          <div id="secenekler" class="secenekler"></div>
+        </fieldset>
+        <fieldset id="guvenGrubu">
+          <legend>Bu cevaptan ne kadar eminsin?</legend>
+          <div class="actions guven">
+            <label><input type="radio" name="guven" value="emin"> Eminim</label>
+            <label><input type="radio" name="guven" value="kararsiz"> Kararsızım</label>
+            <label><input type="radio" name="guven" value="tahmin"> Tahmin</label>
+          </div>
+        </fieldset>
+        <p id="cozDurum" role="status" class="durum"></p>
+        <div class="actions">
+          <button id="onceki" type="button">Önceki</button>
+          <button id="bos" type="button">Boş bırak</button>
+          <button id="sonraki" class="primary" type="submit">Sonraki</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="sonuc" aria-labelledby="sonucBaslik" hidden>
+      <div class="section-heading">
+        <div><h2 id="sonucBaslik" tabindex="-1">Sonuç</h2><p id="denemeTuru"></p></div>
+        <button id="yeni" type="button">Soruları düzenle</button>
+      </div>
+      <dl id="puanlar" class="puanlar"></dl>
+      <div class="sonuc-grid">
+        <section><h3>Güven ve doğruluk</h3><div id="guvenTablo"></div></section>
+        <section><h3>Ünite öncelikleri</h3><div id="uniteTablo"></div></section>
+      </div>
+      <div class="sonuc-grid">
+        <section><h3>Tehlikeli yanılgılar</h3><p class="muted">Emin olup yanlış yaptığın sorular.</p><ul id="eminYanlis"></ul></section>
+        <section><h3>Şanslı doğrular</h3><p class="muted">Tahminle doğru yaptığın sorular.</p><ul id="tahminDogru"></ul></section>
+      </div>
+      <section class="bolum">
+        <h3>Çalışma planı</h3>
+        <div class="actions plan-form">
+          <div><label for="sinavTarihi">Sınav tarihi</label><input type="date" id="sinavTarihi"></div>
+          <div><label for="dakika">Günlük dakika</label><input type="number" id="dakika" min="1" max="1440" step="1" value="30"></div>
+        </div>
+        <div id="plan" role="status"></div>
+      </section>
+      <section class="bolum">
+        <h3>Yanıtları incele</h3>
+        <div id="yanitlar"></div>
+        <div class="actions">
+          <button id="tekrar" type="button" class="primary">Yanlışlarımı tekrar çöz</button>
+        </div>
+      </section>
+      <section class="bolum arayuz">
+        <h3>Claude ile düşünceni gözden geçir</h3>
+        <p>Yukarıdaki yanlış sorulardan açıklamak istediklerini seç. Bağlantıyı açarsan seçili soru metinleri ve yanıt bilgileri Claude’a aktarılır.</p>
+        <div class="actions">
+          <button id="claudeHazirla" type="button">Claude istemi hazırla</button>
+          <a id="claudeAc" class="button primary" target="_blank" rel="noopener noreferrer" hidden>Seçili yanlışları Claude’da aç</a>
+          <button id="istemKopyala" type="button" hidden>İstemi kopyala</button>
+        </div>
+        <p id="istemDurum" role="status"></p>
+        <details>
+          <summary>Claude yanıtını incele</summary>
+          <label for="claudeYanit">Claude’dan kopyaladığın JSON yanıtı</label>
+          <textarea id="claudeYanit" rows="5"></textarea>
+          <button id="yanitOku" type="button">Yanıtı oku</button>
+          <p id="yanitDurum" role="status"></p>
+          <div id="aciklamalar"></div>
+        </details>
+      </section>
+      <div class="actions arayuz bolum">
+        <button id="markdown" type="button">Sonucu Markdown kopyala</button>
+        <button id="yazdir" type="button">Yazdır</button>
+      </div>
+      <div id="kopyaAlan" class="arayuz" hidden>
+        <label for="kopyaMetni">Elle kopyalanacak metin</label>
+        <textarea id="kopyaMetni" rows="8" readonly></textarea>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">Oturum bu tarayıcıda saklanır.</footer>
+  <dialog id="silOnay">
+    <form method="dialog">
+      <h2>Oturum silinsin mi?</h2>
+      <p>Bu tarayıcıdaki soru metinlerin, cevapların ve çalışma planı ayarların silinecek.</p>
+      <div class="actions">
+        <button value="vazgec" autofocus>Vazgeç</button>
+        <button value="sil" class="primary">Verilerimi sil</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
