@@ -3,6 +3,7 @@ import { yaklasanSinavlar, takvimKaynagi } from './lib/takvim.js';
 import { puanla, kalibrasyon, uniteOzeti, calismaPlani, guvenAdlari } from './lib/analiz.js';
 import { aciklamaIstemi, claudeYanitiOku } from './lib/claude.js';
 import { ornek } from './lib/ornek.js';
+import { BAGLANTI_SINIRI, denemeKodla, denemeCoz, paylasimAdresi } from './lib/paylas.js';
 
 const $ = (id) => document.getElementById(id);
 const anahtarAdi = 'aof-kocu-oturum-v1';
@@ -122,6 +123,44 @@ $('dosya').addEventListener('change', async () => {
   }
 });
 $('incele').addEventListener('click', metniIncele);
+$('paylas').addEventListener('click', async () => {
+  const sorular = $('sorular').value;
+  if (!sorular.trim()) {
+    $('durum').textContent = 'Paylaşmak için önce soru metnini gir.';
+    return;
+  }
+  const mevcut = oturum;
+  $('paylas').disabled = true;
+  $('paylasKopyaAlan').hidden = true;
+  $('paylasKopyaMetni').value = '';
+  try {
+    const kod = await denemeKodla({
+      sorular, anahtar: $('anahtar').value, uniteler: $('uniteler').value, goturu: $('goturu').value,
+    });
+    if (oturum !== mevcut || oturum.adim !== 'yukle') return;
+    const adres = paylasimAdresi(location.href, kod);
+    const uyari = adres.length > BAGLANTI_SINIRI
+      ? ' Bağlantı uzun; bazı mesajlaşma uygulamaları kesebilir, gerekirse soru metnini .txt olarak gönder.'
+      : '';
+    if (!uyari && navigator.share) {
+      try {
+        await navigator.share({ title: 'AÖF Çalışma Koçu', url: adres });
+        return;
+      } catch (hata) {
+        if (hata.name === 'AbortError' || oturum !== mevcut || oturum.adim !== 'yukle') return;
+      }
+    }
+    await kopyala(adres, $('durum'), { paylasim: true, uyari });
+  } catch (hata) {
+    if (oturum === mevcut && oturum.adim === 'yukle') {
+      $('durum').textContent = hata instanceof RangeError
+        ? 'Deneme metni paylaşım sınırını aşıyor. Soru metnini .txt olarak gönderebilirsin.'
+        : 'Deneme bağlantısı oluşturulamadı.';
+    }
+  } finally {
+    $('paylas').disabled = false;
+  }
+});
 $('yukleme').addEventListener('submit', (olay) => {
   olay.preventDefault();
   const { uygun, sorular, anahtar, uniteler } = metniIncele();
@@ -396,19 +435,22 @@ $('yanitOku').addEventListener('click', () => {
   }
 });
 
-async function kopyala(metin, durum) {
+async function kopyala(metin, durum, { paylasim = false, uyari = '' } = {}) {
   const mevcut = oturum;
+  const adim = paylasim ? 'yukle' : 'sonuc';
   try {
     await navigator.clipboard.writeText(metin);
-    if (oturum === mevcut) durum.textContent = 'Panoya kopyalandı.';
+    if (oturum === mevcut && (!paylasim || oturum.adim === adim)) {
+      durum.textContent = (paylasim ? 'Bağlantı kopyalandı. Çalışma arkadaşına gönderebilirsin.' : 'Panoya kopyalandı.') + uyari;
+    }
   } catch {
-    if (oturum !== mevcut || oturum.adim !== 'sonuc') return;
-    $('kopyaAlan').hidden = false;
-    const alan = $('kopyaMetni');
+    if (oturum !== mevcut || oturum.adim !== adim) return;
+    $(paylasim ? 'paylasKopyaAlan' : 'kopyaAlan').hidden = false;
+    const alan = $(paylasim ? 'paylasKopyaMetni' : 'kopyaMetni');
     alan.value = metin;
     alan.focus();
     alan.select();
-    durum.textContent = 'Otomatik kopyalama kullanılamadı. Seçili metni elle kopyalayabilirsin.';
+    durum.textContent = 'Otomatik kopyalama kullanılamadı. Seçili metni elle kopyalayabilirsin.' + uyari;
   }
 }
 $('istemKopyala').addEventListener('click', () => { if (istem) kopyala(istem, $('istemDurum')); });
@@ -467,14 +509,42 @@ $('silOnay').addEventListener('close', () => {
   $('tekrar').onclick = null;
   $('claudeYanit').value = '';
   $('dosya').value = '';
+  $('paylasKopyaAlan').hidden = true;
+  $('paylasKopyaMetni').value = '';
   taslagiGoster();
   ekraniGoster(true);
   $('durum').textContent = mesaj;
 });
 
+async function paylasilanDenemeyiYukle() {
+  if (!location.hash.startsWith('#deneme=')) return '';
+  const deneme = await denemeCoz(location.hash.slice('#deneme='.length));
+  if (!deneme) return 'Deneme bağlantısı okunamadı. Bağlantının tamamını aldığını kontrol et.';
+  const bos = oturum.adim === 'yukle' && !oturum.taslak.sorular?.trim();
+  const kabul = bos || confirm(oturum.adim === 'yukle'
+    ? 'Paylaşılan deneme yazdığın soru metninin yerine yüklensin mi?'
+    : 'Paylaşılan deneme mevcut çözümünün yerine yüklensin mi?');
+  history.replaceState(history.state, '', location.pathname + location.search);
+  if (!kabul) return '';
+  oturum = yeniOturum();
+  Object.assign(oturum.taslak, deneme);
+  kaydet();
+  return "Paylaşılan deneme yüklendi. Kontrol edip Çözmeye başla'ya bas.";
+}
+
+const paylasimDurumu = await paylasilanDenemeyiYukle();
 taslagiGoster();
 ekraniGoster();
-$('durum').textContent = depolamaUyarisi;
+$('durum').textContent = [paylasimDurumu, depolamaUyarisi].filter(Boolean).join(' ');
+// Uygulama açıkken aynı sekmede yeni bir deneme bağlantısı açılırsa sayfa yenilenmez.
+window.addEventListener('hashchange', async () => {
+  const mesaj = await paylasilanDenemeyiYukle();
+  if (!mesaj) return;
+  sonuc = undefined;
+  taslagiGoster();
+  ekraniGoster(true);
+  $('durum').textContent = mesaj;
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 function sinavOnerileriniGoster() {

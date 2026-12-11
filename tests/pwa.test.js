@@ -11,9 +11,12 @@ const manifest = JSON.parse(oku('manifest.webmanifest'));
 const sw = oku('sw.js').toString();
 
 test('önbellek listesi, manifest ve ikon boyutları yayın dosyalarıyla tutarlı', () => {
-  const onbellek = vm.runInNewContext(sw + '\nArray.from(DOSYALAR);', {
-    URL, self: { registration: { scope: 'https://example.test/alt/' }, addEventListener() {} },
-  });
+  const { surum, dosyalar: onbellek } = vm.runInNewContext(
+    sw + '\n({ surum: ONBELLEK, dosyalar: Array.from(DOSYALAR) });', {
+      URL, self: { registration: { scope: 'https://example.test/alt/' }, addEventListener() {} },
+    });
+  assert.equal(surum, 'aof-kocu-https://example.test/alt/v4');
+  assert.ok(onbellek.includes('./lib/paylas.js'));
   const dosyalar = readdirSync(kok, { recursive: true, withFileTypes: true })
     .filter((girdi) => girdi.isFile())
     .map((girdi) => './' + relative(fileURLToPath(kok), resolve(girdi.parentPath, girdi.name)))
